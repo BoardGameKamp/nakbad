@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>นักแบดหน่อมแน้ม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: สนุก สดใส แต่ใช้งานจริงข้างสนาม — กรรมการต้องกดเร็ว อ่านง่าย
+   IDEA: สกอร์บอร์ดข้างคอร์ตแบด เส้นคอร์ตสีขาวบนพื้นสนาม
+   PICTURE: แผงคะแนนสองฝั่ง ชมพู vs เขียว กดได้ทั้งแผ่น + ลูกขนไก่
+   COLOUR and TYPE: พื้นคอร์ตน้ำเงินเข้ม, ชมพู #e23a7c, เขียว #2a9d48, ขาวเส้นคอร์ต; Kanit + Sarabun
+   LAYOUT: แถบหัว + แท็บ, เนื้อหาไม่เกิน 1100px, มือถือเรียงแนวตั้ง */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0b1620);--card:light-dark(#fff,#13222f);--ink:light-dark(#10202c,#e9f0f5);--mute:light-dark(#5a6b78,#9bb0bf);--line:light-dark(#d5dfe6,#22384a);--court:#123d5e;--court2:#0c2c45;--pink:#e23a7c;--pinkL:light-dark(#fde4ee,#3a1426);--green:#2a9d48;--greenL:light-dark(#dff4e4,#0f2e1a);--gold:#f3b51b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.k{font-family:Kanit,Sarabun,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--court);color:#fff;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:14px max(4vw,14px);border:2px solid #ffffff38;border-radius:4px;pointer-events:none}
+.top::after{content:"";position:absolute;top:14px;bottom:14px;left:50%;border-left:2px solid #ffffff38}
+.top .wrap{position:relative;display:flex;align-items:center;gap:16px;padding-top:26px;padding-bottom:18px}
+.top h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+.top p{margin:4px 0 0;color:#cfe0ec;font-size:15px}
+.shuttle{width:64px;height:64px;flex:none}
+nav{display:flex;gap:6px;position:relative;padding:0 max(4vw,14px) 0;max-width:1100px;margin:0 auto;overflow-x:auto}
+nav a{color:#d8e6f0;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-family:Kanit;font-weight:500;white-space:nowrap}
+nav a.on{background:var(--bg);color:var(--ink)}
+.sync{margin-left:auto;font-size:13px;color:#cfe0ec;white-space:nowrap}
+.sync b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8aa;margin-right:6px}
+.sync.ok b{background:#4ee07a}.sync.bad b{background:#ff6b6b}
+.hr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.hr .sync{margin-left:0}
+.abtn{min-height:36px;background:#ffffff1f;color:#fff;border:1px solid #ffffff55;font-size:14px;padding:0 12px}.abtn.on{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+.offbar{position:sticky;top:0;z-index:20;background:#c62828;color:#fff;text-align:center;padding:10px 14px;font-weight:700}
+.offbar[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:#10202c;color:#fff;padding:12px 18px;border-radius:12px;z-index:40;max-width:min(92vw,520px);text-align:center;transition:transform .25s;box-shadow:0 8px 24px #0004}
+.toast.show{transform:translate(-50%,0)}.toast.bad{background:#c62828}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}.modal[hidden]{display:none}
+.modal form{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(100%,380px);display:grid;gap:12px}
+.modal h3{font-size:22px}.modal .row2{display:flex;gap:8px;justify-content:flex-end}
+</style>
+<div class="offbar" id="offBar" hidden>ออฟไลน์อยู่ — กดคะแนนต่อได้ ระบบจะส่งขึ้นเองเมื่อเน็ตกลับมา (อย่าปิดหน้านี้)</div>
+<header class="top">
+  <div class="wrap">
+    <svg class="shuttle" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><path d="M20 8h24l-6 30H26z" fill="#fff" opacity=".95"/><path d="M26 8l2 30M32 8v30M38 8l-2 30M20 8l6 30M44 8l-6 30" stroke="#123d5e" stroke-width="1.2" opacity=".5"/><rect x="24" y="36" width="16" height="5" rx="1.5" fill="#e23a7c"/><path d="M24 41h16a8 8 0 0 1-16 0z" fill="#f4f1ea"/></g></svg>
+    <div><h1>นักแบดหน่อมแน้ม</h1><p>ชมพู vs เขียว · คนละ 3 เกม · เกมละ 31 แต้ม เปลี่ยนฝั่งที่ 15</p></div>
+    <div class="hr"><div class="sync" id="sync"><b></b><span>กำลังเชื่อมต่อ…</span></div><button class="abtn" id="adminBtn">แอดมิน</button></div>
+  </div>
+  <nav id="nav">
+    <a href="#matches" data-v="matches">แมตช์ & นับคะแนน</a>
+    <a href="#summary" data-v="summary">สรุปผล</a>
+    <a href="#roster" data-v="roster">รายชื่อ</a>
+    <a href="#rules" data-v="rules">กติกา</a>
+  </nav>
+</header>
+
+<style>
+main{padding:22px 0 60px}
+.view{display:none}.view.on{display:block}
+.score-hero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px #0002;margin-bottom:20px}
+.score-hero>div{padding:18px 20px}
+.sh-p{background:var(--pink);color:#fff}.sh-g{background:var(--green);color:#fff;text-align:right}
+.sh-mid{background:var(--court2);color:#fff;display:grid;place-items:center;font-family:Kanit;font-size:20px}
+.sh-n{font-family:Kanit;font-weight:800;font-size:clamp(40px,8vw,72px);line-height:1}
+.sh-l{font-size:14px;opacity:.9}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.bar h2{font-size:24px;margin-right:auto}
+.btn{background:var(--court);color:#fff}.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.pk{background:var(--pink);color:#fff}.btn.gr{background:var(--green);color:#fff}.btn.dg{background:#c62828;color:#fff}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{min-height:38px;background:none;color:var(--mute);padding:0 12px}.seg button.on{background:var(--court);color:#fff}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);font-weight:400;display:block;width:100%}
+.mc:hover{border-color:var(--court)}
+.mc .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.live{background:#fff0c2;color:#7a5600}.tag.done{background:var(--line);color:var(--ink)}
+.mc .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0}
+.mc .nm{font-weight:600}.mc .pts{font-family:Kanit;font-size:22px;font-weight:700;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.dp{background:var(--pink)}.dg{background:var(--green)}
+.win{color:var(--gold)}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:30px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<main class="wrap">
+<section class="view" id="v-matches">
+  <div class="score-hero" id="hero"></div>
+  <div class="bar">
+    <h2>แมตช์ทั้งหมด</h2>
+    <div class="seg" id="mfilter"><button data-f="all" class="on">ทั้งหมด</button><button data-f="live">กำลังแข่ง</button><button data-f="done">จบแล้ว</button></div>
+    <button class="btn pk" id="newBtn">+ สร้างแมตช์ใหม่</button>
+  </div>
+  <div class="mlist" id="mlist"></div>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pcol{border-radius:14px;padding:12px}.pcol.p{background:var(--pinkL)}.pcol.g{background:var(--greenL)}
+.pcol h3{font-size:18px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.pcol .tier{font-size:13px;font-weight:700;color:var(--mute);margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 10px;border-radius:99px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:15px}
+.chip small{color:var(--mute);font-weight:400;margin-left:4px}
+.chip.full{opacity:.45}
+.p .chip.on{background:var(--pink);color:#fff;border-color:var(--pink)}.g .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.chip.on small{color:#fffc}
+.warn{color:#c62828;font-weight:600;font-size:14px;min-height:1.4em}
+@media(max-width:600px){.pick{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-new">
+  <div class="bar"><h2 id="fTitle">สร้างแมตช์ใหม่</h2><button class="btn alt" id="fBack">← กลับ</button></div>
+  <div class="panel">
+    <div class="fgrid">
+      <label class="f">ชื่อกรรมการ<input id="fRef" placeholder="เช่น แคมป์" autocomplete="off"></label>
+      <label class="f">สนาม<select id="fCourt"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label class="f">ระดับมือ<select id="fTier"><option value="A">มือ A vs มือ A</option><option value="B">มือ B vs มือ B</option><option value="X">คละมือ</option></select></label>
+      <label class="f">ประเภท<select id="fType"><option value="2">คู่ (2 vs 2)</option><option value="1">เดี่ยว (1 vs 1)</option></select></label>
+    </div>
+    <p class="note" style="margin:0 0 10px">แตะชื่อเพื่อเลือกผู้เล่น · ตัวเลขหลังชื่อคือจำนวนเกมที่ลงแล้ว (ครบ 3 เกมจะจางลง)</p>
+    <div class="pick">
+      <div class="pcol p"><h3><span><span class="dot dp"></span>ทีมสีชมพู</span><span id="selP" class="note"></span></h3><div id="pickP"></div></div>
+      <div class="pcol g"><h3><span><span class="dot dg"></span>ทีมสีเขียว</span><span id="selG" class="note"></span></h3><div id="pickG"></div></div>
+    </div>
+    <div id="fScoreBox" hidden>
+      <h3 class="k" style="font-size:18px;margin:16px 0 8px">คะแนน</h3>
+      <div class="fgrid">
+        <label class="f"><span><span class="dot dp"></span>ชมพู</span><input id="fSP" type="number" min="0" inputmode="numeric"></label>
+        <label class="f"><span><span class="dot dg"></span>เขียว</span><input id="fSG" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <p class="note" id="fScoreNote" style="margin:0"></p>
+    </div>
+    <p class="warn" id="fWarn"></p>
+    <button class="btn" id="createBtn" style="width:100%">เริ่มแมตช์ & ไปหน้านับคะแนน</button>
+  </div>
+</section>
+
+<style>
+.sc-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.sc-top h2{font-size:22px;margin-right:auto}
+.sets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.setb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-family:Kanit;font-size:15px}
+.setb.on{border:2px solid var(--gold)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:var(--court);padding:10px;border-radius:22px;position:relative}
+.side{border-radius:16px;color:#fff;min-height:min(56vh,440px);display:grid;grid-template-rows:auto 1fr auto;padding:16px;text-align:center;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-weight:400}
+.side.p{background:linear-gradient(160deg,#f0559a,var(--pink))}.side.g{background:linear-gradient(160deg,#3dbb5e,var(--green))}
+.side:active{filter:brightness(1.08)}
+.side .who{font-family:Kanit;font-size:clamp(17px,2.6vw,24px);font-weight:500}
+.side .big{font-family:Kanit;font-weight:800;font-size:clamp(96px,20vw,200px);line-height:1;align-self:center}
+.side .sub{font-size:14px;opacity:.92}
+.side[disabled]{cursor:default;filter:saturate(.6)}
+.board.sw .side.p{order:2}
+.swapov{position:absolute;inset:0;border-radius:22px;background:#0c2c45ee;color:#fff;display:grid;place-content:center;gap:14px;text-align:center;padding:20px;z-index:2}
+.swapov[hidden]{display:none}
+.swapov h3{font-size:clamp(34px,7vw,60px);color:var(--gold)}
+.swapov p{margin:0;font-size:18px}
+.swapov button{min-height:60px;font-size:20px;background:var(--gold);color:#3a2a00}
+.swapov .ic{font-size:56px;line-height:1;animation:sway 1s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.bump{animation:bump .25s ease}
+@keyframes bump{50%{transform:scale(1.04)}}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.banner{background:var(--gold);color:#3a2a00;border-radius:14px;padding:12px 16px;margin-top:12px;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner[hidden]{display:none}
+.log{margin-top:14px}
+</style>
+<section class="view" id="v-score">
+  <div class="sc-top"><h2 id="scTitle">แมตช์</h2><button class="btn alt" data-go="matches">← รายการแมตช์</button></div>
+  <div class="sets" id="scSets"></div>
+  <div class="board" id="board">
+    <div class="swapov" id="swapOv" hidden><div class="ic">⇄</div><h3>เปลี่ยนฝั่ง!</h3><p id="swapTxt"></p><button id="swapBtn">เปลี่ยนฝั่งเรียบร้อย → เล่นต่อ</button></div>
+    <button class="side p" id="sideP"><div class="who" id="whoP"></div><div class="big" id="bigP">0</div><div class="sub" id="subP">แตะเพื่อ +1</div></button>
+    <button class="side g" id="sideG"><div class="who" id="whoG"></div><div class="big" id="bigG">0</div><div class="sub" id="subG">แตะเพื่อ +1</div></button>
+  </div>
+  <div class="banner" id="scBanner" hidden><span id="scBannerTxt"></span><button class="btn" id="nextSetBtn">เริ่มเซตถัดไป →</button></div>
+  <div class="ctrls">
+    <button class="btn alt" id="undoBtn">↶ ย้อนแต้มล่าสุด</button>
+    <button class="btn alt" id="editBtn">✎ แก้ไขแมตช์</button>
+    <button class="btn alt" id="reopenBtn">เปิดแมตช์ใหม่อีกครั้ง</button>
+    <button class="btn dg" id="delBtn">ลบแมตช์</button>
+  </div>
+  <p class="note log" id="scMeta"></p>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi .v{font-family:Kanit;font-weight:700;font-size:30px;white-space:nowrap}
+.vs{display:flex;gap:8px;align-items:baseline}.vs .a{color:var(--pink)}.vs .b{color:var(--green)}
+.meter{height:12px;border-radius:99px;background:var(--green);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--pink)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:700;background:var(--bg);cursor:pointer;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+h3.sec{font-size:20px;margin:22px 0 10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.score-hero>div{padding:14px}}
+</style>
+<section class="view" id="v-summary">
+  <div class="bar"><h2 id="sumTitle">สรุปผลการแข่งขัน</h2><div class="seg" id="sfilter"><button data-f="all" class="on">ทุกมือ</button><button data-f="A">มือ A</button><button data-f="B">มือ B</button></div></div>
+  <div class="cards" id="kpis"></div>
+  <h3 class="sec">ผลรายบุคคล</h3>
+  <div class="seg" id="tfilter" style="width:max-content;margin-bottom:10px"><button data-f="all" class="on">ทั้งสองทีม</button><button data-f="P">ชมพู</button><button data-f="G">เขียว</button></div>
+  <table class="stack" id="ptable"></table>
+  <h3 class="sec">ผลทุกแมตช์</h3>
+  <table class="stack" id="mtable"></table>
+  <p class="note">นับเฉพาะแมตช์ที่จบแล้ว · ทีมที่นำตัดสินจากจำนวนเกมที่ชนะ ถ้าเท่ากันดูแต้มรวม</p>
+</section>
+
+<style>
+.roster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.rcol{border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.rcol h3{color:#fff;padding:12px 16px;font-size:22px}.rcol.p h3{background:var(--pink)}.rcol.g h3{background:var(--green)}
+.rcol ol{margin:0;padding:6px 16px 12px 44px}.rcol li{padding:5px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:8px}
+.rcol .tier{padding:10px 16px 0;font-family:Kanit;font-weight:700;color:var(--mute)}
+@media(max-width:600px){.roster{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-roster">
+  <div class="bar"><h2>รายชื่อผู้เข้าแข่งขัน (44 คน)</h2></div>
+  <div class="roster" id="rosterBox"></div>
+</section>
+
+<section class="view" id="v-rules">
+  <div class="bar"><h2>กติกาการนับคะแนน</h2></div>
+  <div class="panel">
+    <div class="fgrid">
+      <label class="f">แต้มที่ชนะเกม<input id="rWin" type="number" min="5" max="99" value="31" inputmode="numeric"></label>
+      <label class="f">แจ้งเปลี่ยนฝั่งเมื่อถึง<input id="rSwap" type="number" min="0" max="98" value="15" inputmode="numeric"></label>
+      <label class="f">เกมสูงสุดต่อคน<input id="rMax" type="number" min="1" max="10" value="3" inputmode="numeric"></label>
+    </div>
+    <button class="btn" id="rSave">บันทึกกติกา (ใช้กับทุกเครื่อง)</button>
+    <p class="note" id="rNote">เกมเดียวยาว ไม่มีดิวส์ — ฝ่ายแรกที่ทำแต้มที่ 31 ชนะทันที · เมื่อฝ่ายใดถึง 15 แต้มก่อน หน้าจอกรรมการจะขึ้นแจ้งเตือนให้เปลี่ยนฝั่ง (ใส่ 0 เพื่อปิด) · แต้มทุกเกมนับรวมเป็นคะแนนทีม</p>
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="pwModal" hidden><form id="pwForm"><h3>รหัสแอดมิน</h3><p class="note" style="margin:0">ต้องใช้สำหรับแก้ไข ลบ เปิดแมตช์ที่จบแล้ว และแก้กติกา</p>
+<input id="pwIn" type="password" autocomplete="current-password" placeholder="ใส่รหัสผ่าน"><p class="warn" id="pwErr" style="margin:0"></p>
+<div class="row2"><button type="button" class="btn alt" id="pwCancel">ยกเลิก</button><button class="btn" id="pwOk">เข้าสู่โหมดแอดมิน</button></div></form></div>
+<script>
+{
+const ROSTER={P:{A:['ปนต','อั๋น','โกโก้','ล.ง็อก','เอก','มอส','คิม','เชฟ','เรือง','ล.วิ','อวน','นัตตี้'],B:['ปอโต้','เฟิส','หอม','เขียน','นินิว','จี้','เสือ','ผอ1','ปูหิน','กระเต็น']},
+G:{A:['โก้โช','บอม','ใหญ่','เฟรม','ม.โต้','ต้นกล้า','แคมป์','พี่หนุ่ม','นุ','ป๋านพ','ก้อง','ยูง'],B:['สมาร์ท','ม.วิ','กาน','อิคคิว','อะตอม','แพรรี่','BB','ปิ๊ก','นิว','แอน']}};
+const TIER={};for(const t of 'PG')for(const r of 'AB')ROSTER[t][r].forEach(n=>TIER[t+'|'+n]=r);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let editing=null,prefilled=null,matches={},rules={win:31,swap:15,max:3},cur=null,mf='all',sf='all',tf='all',psort='w';
+
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- scoring logic ---------- */
+const nsets=()=>1, P=()=>Math.max(1,+rules.win||31), SW=()=>Math.max(0,+rules.swap||0);
+function cum(m,i,side){let s=0;for(let k=0;k<=i;k++)s+=(m.sets[k]||{})[side]||0;return s}
+function setWinner(m,i){const s=m.sets[i];if(!s)return null;
+  return s.p>=P()?'p':s.g>=P()?'g':null}
+function result(m){let sp=0,sg=0,pp=0,pg=0;(m.sets||[]).forEach((s,i)=>{pp+=s.p||0;pg+=s.g||0;const w=setWinner(m,i);if(w==='p')sp++;if(w==='g')sg++});
+  const done=m.status==='done';let win=null;if(done)win=sp>sg?'p':sg>sp?'g':pp>pg?'p':pg>pp?'g':'d';return{sp,sg,pp,pg,win,done}}
+function shown(m,side){return (m.sets[0]||{})[side]||0}
+function needSwap(m){const s=m.sets[0]||{};return SW()>0&&SW()<P()&&!m.swapped&&m.status!=='done'&&Math.max(s.p||0,s.g||0)>=SW()}
+
+/* ---------- data (Firebase) ---------- */
+const FB_CONFIG={apiKey:"AIzaSyCUsoIUMM5Hh4hPGxKB4xt2MfyE2X5y5BM",authDomain:"nakbad-nonmaem.firebaseapp.com",databaseURL:"https://nakbad-nonmaem-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"nakbad-nonmaem",storageBucket:"nakbad-nonmaem.firebasestorage.app",messagingSenderId:"567149412355",appId:"1:567149412355:web:d475b51325003ce4ef0e36"};
+const FBV='10.12.2';let F=null,uid=null,isAdmin=false,online=false;
+function setSync(c,t){const e=$('sync');e.className='sync '+c;e.querySelector('span').textContent=t}
+let toastT;function toast(t,bad){const e=$('toast');e.textContent=t;e.className='toast show'+(bad?' bad':'');clearTimeout(toastT);toastT=setTimeout(()=>e.className='toast',4000)}
+function all(){return Object.values(matches).sort((a,b)=>(b.no||0)-(a.no||0))}
+function denied(e){return e&&String(e.code||e.message).toUpperCase().includes('PERMISSION')}
+function save(m){matches[m.id]=m;render();
+  if(!F||!uid){toast('ยังเชื่อมต่อไม่เสร็จ รอสักครู่แล้วลองใหม่',true);return}
+  const body=JSON.parse(JSON.stringify(m));delete body.id;body.updatedAt=F.serverTimestamp();
+  F.set(F.ref(F.db,'matches/'+m.id),body).catch(e=>toast(denied(e)?'บันทึกไม่ได้ — การแก้แมตช์ที่จบไปแล้วต้องใช้รหัสแอดมิน':'บันทึกไม่สำเร็จ: '+(e.code||e.message),true))}
+function remove(id){if(!F)return;F.remove(F.ref(F.db,'matches/'+id)).then(()=>toast('ลบแมตช์แล้ว')).catch(e=>toast(denied(e)?'ต้องใช้รหัสแอดมินในการลบ':'ลบไม่สำเร็จ',true))}
+/* admin */
+let pendingAdmin=null;
+function needAdmin(fn){if(isAdmin){fn();return}pendingAdmin=fn;$('pwIn').value='';$('pwErr').textContent='';$('pwModal').hidden=false;setTimeout(()=>$('pwIn').focus(),50)}
+$('pwCancel').addEventListener('click',()=>{$('pwModal').hidden=true;pendingAdmin=null});
+$('pwForm').addEventListener('submit',e=>{e.preventDefault();const pw=$('pwIn').value;if(!pw)return;
+  if(!F||!uid){$('pwErr').textContent='ยังเชื่อมต่อไม่เสร็จ ลองใหม่อีกครั้ง';return}
+  $('pwOk').disabled=true;
+  F.set(F.ref(F.db,'admins/'+uid),pw).then(()=>{isAdmin=true;showAdmin();$('pwModal').hidden=true;const f=pendingAdmin;pendingAdmin=null;toast('เข้าโหมดแอดมินแล้ว');f&&f()})
+   .catch(e=>{$('pwErr').textContent=denied(e)?'รหัสผ่านไม่ถูกต้อง':'เชื่อมต่อไม่ได้: '+(e.code||e.message)}).finally(()=>$('pwOk').disabled=false)});
+function showAdmin(){const b=$('adminBtn');b.textContent=isAdmin?'ออกจากโหมดแอดมิน':'แอดมิน';b.classList.toggle('on',isAdmin)}
+$('adminBtn').addEventListener('click',()=>{if(!isAdmin){needAdmin(()=>{});return}
+  isAdmin=false;showAdmin();if(F&&uid)F.remove(F.ref(F.db,'admins/'+uid)).catch(()=>{});toast('ออกจากโหมดแอดมินแล้ว')});
+
+/* ---------- views ---------- */
+function go(v){location.hash=v}
+function route(){let h=location.hash.slice(1)||'matches';let v=h;
+  if(h.startsWith('m-')){cur=h.slice(2);v='score'}
+  if(h.startsWith('e-')){editing=h.slice(2);v='new'}else if(v==='new')editing=null;
+  if(v==='new')setupForm();
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='score'||v==='new'?'matches':v)));
+  render()}
+addEventListener('hashchange',route);
+document.body.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+
+function teamTotals(list){let t={gp:0,gg:0,sp:0,sg:0,pp:0,pg:0,d:0};list.forEach(m=>{const r=result(m);if(!r.done)return;t.sp+=r.sp;t.sg+=r.sg;t.pp+=r.pp;t.pg+=r.pg;if(r.win==='p')t.gp++;else if(r.win==='g')t.gg++;else t.d++});return t}
+function render(){
+  const ms=all(),t=teamTotals(ms);
+  $('hero').innerHTML=`<div class="sh-p"><div class="sh-l">ทีมสีชมพู · ชนะ ${t.gp} เกม</div><div class="sh-n">${t.pp}</div><div class="sh-l">แต้มรวม</div></div><div class="sh-mid">VS</div><div class="sh-g"><div class="sh-l">ทีมสีเขียว · ชนะ ${t.gg} เกม</div><div class="sh-n">${t.pg}</div><div class="sh-l">แต้มรวม</div></div>`;
+  const fl=ms.filter(m=>mf==='all'||(mf==='done')===(m.status==='done'));
+  $('mlist').innerHTML=fl.length?fl.map(card).join(''):`<div class="empty">${ms.length?'ไม่มีแมตช์ในตัวกรองนี้':'ยังไม่มีแมตช์ — กด “+ สร้างแมตช์ใหม่” เพื่อเริ่ม'}</div>`;
+  if(editing&&prefilled!==editing&&$('v-new').classList.contains('on'))setupForm();
+  renderScore();renderSummary();renderRoster();
+}
+function card(m){const r=result(m),live=m.status!=='done';
+  const sc=side=>`${side==='p'?r.pp:r.pg}`;
+  return `<button class="mc" data-open="${esc(m.id)}"><div class="hd"><span>#${esc(m.no)} · สนาม ${esc(m.court)} · ${m.tier==='X'?'คละมือ':'มือ '+esc(m.tier)}</span><span class="tag ${live?'live':'done'}">${live?'กำลังแข่ง':'จบแล้ว'}</span></div>
+  <div class="row"><span class="nm"><span class="dot dp"></span>${esc(m.pink.join(' / '))} ${r.win==='p'?'<span class="win">★</span>':''}</span><span class="pts">${sc('p')}</span></div>
+  <div class="row"><span class="nm"><span class="dot dg"></span>${esc(m.green.join(' / '))} ${r.win==='g'?'<span class="win">★</span>':''}</span><span class="pts">${sc('g')}</span></div></button>`}
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)go('m-'+b.dataset.open)});
+function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.f);render()})}
+seg('mfilter',f=>mf=f);seg('sfilter',f=>sf=f);seg('tfilter',f=>tf=f);
+
+/* ---------- new match ---------- */
+let sel={P:[],G:[]};
+function games(team,n){return all().filter(m=>m.id!==editing&&(team==='P'?m.pink:m.green).includes(n)).length}
+function buildPick(){
+  const tier=$('fTier').value,max=+$('fType').value,lim=+rules.max||3;
+  for(const T of 'PG'){const tiers=tier==='X'?['A','B']:[tier];
+    $('pick'+T).innerHTML=tiers.map(r=>`<div class="tier">มือ ${r}</div><div class="chips">${ROSTER[T][r].map(n=>{const g=games(T,n);return `<button class="chip ${sel[T].includes(n)?'on':''} ${g>=lim?'full':''}" data-t="${T}" data-n="${esc(n)}">${esc(n)}<small>${g}/${lim}</small></button>`}).join('')}</div>`).join('');
+    $('sel'+T).textContent=`เลือกแล้ว ${sel[T].length}/${max}`}
+}
+['fTier','fType'].forEach(id=>$(id).addEventListener('change',()=>{sel={P:[],G:[]};buildPick()}));
+$('v-new').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const T=c.dataset.t,n=c.dataset.n,max=+$('fType').value;
+  const a=sel[T];if(a.includes(n))a.splice(a.indexOf(n),1);else{if(a.length>=max)a.shift();a.push(n)}
+  const lim=+rules.max||3;$('fWarn').textContent=games(T,n)>=lim&&a.includes(n)?`${n} ลงครบ ${lim} เกมแล้ว — ยังเลือกได้ถ้าตั้งใจ`:'';buildPick()});
+function setupForm(){$('fWarn').textContent='';const m=editing&&matches[editing];
+  $('fTitle').textContent=editing?(m?`แก้ไขแมตช์ #${m.no}`:'กำลังโหลดแมตช์…'):'สร้างแมตช์ใหม่';
+  $('createBtn').textContent=editing?'บันทึกการแก้ไข':'เริ่มแมตช์ & ไปหน้านับคะแนน';$('fScoreBox').hidden=!editing;
+  if(editing&&m){prefilled=editing;$('fRef').value=m.ref||'';$('fCourt').value=m.court;$('fTier').value=m.tier;$('fType').value=String(Math.max(m.pink.length,m.green.length)>=2?2:1);
+    sel={P:[...m.pink],G:[...m.green]};$('fSP').value=m.sets[0].p;$('fSG').value=m.sets[0].g;
+    $('fScoreNote').textContent=`ใครถึง ${P()} ก่อนชนะ · ถ้ายังไม่มีฝ่ายไหนถึง ${P()} แมตช์จะกลับไปสถานะกำลังแข่ง`}
+  else if(!editing){prefilled=null;sel={P:[],G:[]};$('fRef').value=LS.get('bgRef')||''}
+  buildPick()}
+$('fBack').addEventListener('click',()=>go(editing?'m-'+editing:'matches'));
+$('newBtn').addEventListener('click',()=>go('new'));
+$('editBtn').addEventListener('click',()=>needAdmin(()=>{prefilled=null;go('e-'+cur)}));
+$('createBtn').addEventListener('click',()=>{const max=+$('fType').value;
+  if(sel.P.length!==max||sel.G.length!==max){$('fWarn').textContent=`เลือกผู้เล่นฝั่งละ ${max} คน`;return}
+  const ref=$('fRef').value.trim();LS.set('bgRef',ref);
+  if(editing){const o=matches[editing];if(!o){$('fWarn').textContent='ไม่พบแมตช์นี้แล้ว';return}
+    const a=$('fSP').value,b=$('fSG').value,sp=+a,sg=+b,W=P();
+    if(a===''||b===''||!Number.isInteger(sp)||!Number.isInteger(sg)||sp<0||sg<0){$('fWarn').textContent='กรอกคะแนนเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป';return}
+    if(sp>W||sg>W){$('fWarn').textContent=`คะแนนเกิน ${W} ไม่ได้`;return}
+    if(sp>=W&&sg>=W){$('fWarn').textContent=`ทั้งสองฝั่งถึง ${W} พร้อมกันไม่ได้`;return}
+    const m=clone(o);Object.assign(m,{court:$('fCourt').value,tier:$('fTier').value,pink:[...sel.P],green:[...sel.G],ref,cur:0,hist:[],editedAt:Date.now()});
+    m.sets=[{p:sp,g:sg}];m.status=(sp>=W||sg>=W)?'done':'live';m.swapped=SW()>0&&Math.max(sp,sg)>=SW();
+    const id=editing;save(m);go('m-'+id);return}
+  const no=Math.max(0,...all().map(m=>+m.no||0))+1,id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const m={id,no,court:$('fCourt').value,tier:$('fTier').value,pink:[...sel.P],green:[...sel.G],sets:Array.from({length:nsets()},()=>({p:0,g:0})),cur:0,hist:[],status:'live',ref,createdAt:Date.now()};
+  save(m);go('m-'+id)});
+
+/* ---------- scoring ---------- */
+function cm(){return cur&&matches[cur]}
+function clone(m){return JSON.parse(JSON.stringify(m))}
+function renderScore(){const m=cm();if(!$('v-score').classList.contains('on'))return;
+  if(!m){$('scTitle').textContent='ไม่พบแมตช์นี้ (อาจถูกลบแล้ว)';return}
+  while(m.sets.length<nsets())m.sets.push({p:0,g:0});
+  const i=m.cur||0,r=result(m),done=m.status==='done',sw=setWinner(m,i),T=P();
+  $('scTitle').textContent=`แมตช์ #${m.no} · สนาม ${m.court}`;
+  $('scSets').innerHTML=`<span class="setb on">ใครถึง ${P()} ก่อนชนะ</span><span class="setb">เปลี่ยนฝั่งที่ ${SW()} ${m.swapped?'✓ เปลี่ยนแล้ว':''}</span>`;
+  $('board').classList.toggle('sw',!!m.swapped);
+  const ns=needSwap(m);$('swapOv').hidden=!ns;if(ns){const s=m.sets[0];$('swapTxt').textContent=`ทีม${s.p>=SW()?'ชมพู':'เขียว'}ถึง ${SW()} แต้มแล้ว · สกอร์ ${s.p} – ${s.g} · ให้ผู้เล่นสลับฝั่งสนาม`}
+  $('whoP').textContent='ชมพู · '+m.pink.join(' / ');$('whoG').textContent='เขียว · '+m.green.join(' / ');
+  $('bigP').textContent=shown(m,'p');$('bigG').textContent=shown(m,'g');
+  const lock=done||!!sw||ns;$('sideP').disabled=lock;$('sideG').disabled=lock;
+  const sub=done?'จบเกม':ns?'รอเปลี่ยนฝั่ง':`แตะเพื่อ +1 · เป้าหมาย ${T}`;$('subP').textContent=sub;$('subG').textContent=sub;
+  const b=$('scBanner');
+  if(done){b.hidden=false;$('scBannerTxt').textContent=r.win==='d'?'จบเกม — เสมอ':`จบเกม — ทีม${r.win==='p'?'ชมพู':'เขียว'}ชนะ ${r.pp}–${r.pg}`;$('nextSetBtn').hidden=true}
+  else if(sw&&i<m.sets.length-1){b.hidden=false;$('scBannerTxt').textContent=`จบเซต ${i+1} — ทีม${sw==='p'?'ชมพู':'เขียว'}ได้เซตนี้`;$('nextSetBtn').hidden=false}
+  else b.hidden=true;
+  $('reopenBtn').hidden=!done;
+  $('scMeta').textContent=`กรรมการ: ${m.ref||'-'} · ${m.tier==='X'?'คละมือ':'มือ '+m.tier} · เกมเดียว ${P()} แต้ม`;
+}
+function point(side){const o=cm();if(!o||o.status==='done'||needSwap(o))return;const m=clone(o),i=m.cur||0;if(setWinner(m,i))return;
+  m.sets[i][side]++;m.hist=(m.hist||[]).concat([{s:i,x:side}]).slice(-200);
+  if(setWinner(m,i)&&i>=m.sets.length-1)m.status='done';
+  if(needSwap(m))try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  const el=$(side==='p'?'bigP':'bigG');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');save(m)}
+$('sideP').addEventListener('click',()=>point('p'));$('sideG').addEventListener('click',()=>point('g'));
+addEventListener('keydown',e=>{if(!$('v-score').classList.contains('on')||e.target.matches('input,select'))return;if(e.key==='ArrowLeft')point('p');if(e.key==='ArrowRight')point('g');if(e.key==='z')$('undoBtn').click()});
+$('nextSetBtn').addEventListener('click',()=>{const m=clone(cm());if(m.cur<m.sets.length-1){m.cur++;save(m)}});
+$('undoBtn').addEventListener('click',()=>{const o=cm();if(!o||!(o.hist||[]).length)return;const m=clone(o),h=m.hist.pop();
+  m.sets[h.s][h.x]=Math.max(0,m.sets[h.s][h.x]-1);m.cur=h.s;m.status='live';if(Math.max(m.sets[0].p,m.sets[0].g)<SW())m.swapped=false;save(m)});
+$('swapBtn').addEventListener('click',()=>{const m=clone(cm());m.swapped=true;save(m)});
+$('reopenBtn').addEventListener('click',()=>needAdmin(()=>{const m=clone(cm());m.status='live';save(m)}));
+let delArm=0;$('delBtn').addEventListener('click',()=>{const b=$('delBtn');if(!isAdmin){needAdmin(()=>{});return}if(Date.now()-delArm<4000){remove(cur);go('matches');b.textContent='ลบแมตช์';return}
+  delArm=Date.now();b.textContent='แตะอีกครั้งเพื่อยืนยันการลบ';setTimeout(()=>b.textContent='ลบแมตช์',4000)});
+
+/* ---------- summary ---------- */
+function renderSummary(){
+  const ms=all().filter(m=>sf==='all'||m.tier===sf),t=teamTotals(ms),done=ms.filter(m=>m.status==='done').length,tot=t.pp+t.pg||1;
+  const lead=t.gp>t.gg||(t.gp===t.gg&&t.pp>t.pg)?'ทีมสีชมพูนำ':t.gg>t.gp||t.pg>t.pp?'ทีมสีเขียวนำ':'ยังเสมอกันอยู่';
+  $('sumTitle').textContent=done?`${lead} · จบแล้ว ${done} แมตช์`:'สรุปผลการแข่งขัน';
+  $('kpis').innerHTML=`<div class="kpi"><div class="l">เกมที่ชนะ</div><div class="v vs"><span class="a">${t.gp}</span>–<span class="b">${t.gg}</span></div><div class="note">เสมอ ${t.d}</div></div>
+  <div class="kpi"><div class="l">ส่วนต่างแต้ม</div><div class="v">${t.pp===t.pg?'เท่ากัน':(t.pp>t.pg?'ชมพู +':'เขียว +')+Math.abs(t.pp-t.pg)}</div></div>
+  <div class="kpi"><div class="l">แต้มรวม</div><div class="v vs"><span class="a">${t.pp}</span>–<span class="b">${t.pg}</span></div><div class="meter"><i style="width:${(t.pp/tot*100).toFixed(1)}%"></i></div></div>
+  <div class="kpi"><div class="l">แมตช์</div><div class="v">${done} <span class="note">จบ</span> · ${ms.length-done} <span class="note">กำลังแข่ง</span></div></div>`;
+  const st={};for(const T of 'PG')for(const r of 'AB')ROSTER[T][r].forEach(n=>st[T+'|'+n]={n,T,r,g:0,w:0,l:0,pf:0,pa:0});
+  ms.forEach(m=>{const R=result(m);[['P',m.pink,'p'],['G',m.green,'g']].forEach(([T,arr,s])=>arr.forEach(n=>{const x=st[T+'|'+n];if(!x)return;x.g++;if(!R.done)return;
+    x.pf+=s==='p'?R.pp:R.pg;x.pa+=s==='p'?R.pg:R.pp;if(R.win===s)x.w++;else if(R.win!=='d')x.l++}))});
+  let rows=Object.values(st).filter(x=>(tf==='all'||x.T===tf)&&(sf==='all'||x.r===sf));
+  const key={n:x=>x.n,g:x=>x.g,w:x=>x.w*1e6+(x.pf-x.pa),pf:x=>x.pf,d:x=>x.pf-x.pa};
+  rows.sort((a,b)=>psort==='n'?a.n.localeCompare(b.n,'th'):key[psort](b)-key[psort](a));
+  const lim=+rules.max||3;
+  $('ptable').innerHTML=`<thead><tr><th data-s="n">ผู้เล่น</th><th>ทีม</th><th class="n" data-s="g">ลงแล้ว</th><th class="n" data-s="w">ชนะ</th><th class="n">แพ้</th><th class="n" data-s="pf">แต้มได้</th><th class="n">แต้มเสีย</th><th class="n" data-s="d">+/-</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.n)}</td><td><span class="dot ${x.T==='P'?'dp':'dg'}"></span>${x.T==='P'?'ชมพู':'เขียว'} ${x.r}</td><td class="n">${x.g}/${lim}${x.g>lim?' ⚠':''}</td><td class="n">${x.w}</td><td class="n">${x.l}</td><td class="n">${x.pf}</td><td class="n">${x.pa}</td><td class="n">${x.pf-x.pa>0?'+':''}${x.pf-x.pa}</td></tr>`).join('')}</tbody>`;
+  const ml=ms.slice().sort((a,b)=>a.no-b.no);
+  $('mtable').innerHTML=`<thead><tr><th>#</th><th>สนาม</th><th>ชมพู</th><th>เขียว</th><th class="n">แต้ม</th><th>ผล</th></tr></thead><tbody>${ml.length?ml.map(m=>{const r=result(m);return `<tr><td>${esc(m.no)}</td><td>${esc(m.court)}</td><td>${esc(m.pink.join(' / '))}</td><td>${esc(m.green.join(' / '))}</td><td class="n">${r.pp}–${r.pg}</td><td>${!r.done?'กำลังแข่ง':r.win==='p'?'ชมพูชนะ':r.win==='g'?'เขียวชนะ':'เสมอ'}</td></tr>`}).join(''):'<tr><td colspan="6">ยังไม่มีแมตช์</td></tr>'}</tbody>`;
+}
+$('ptable').addEventListener('click',e=>{const h=e.target.closest('th[data-s]');if(h){psort=h.dataset.s;renderSummary()}});
+
+/* ---------- roster ---------- */
+function renderRoster(){const lim=+rules.max||3;
+  $('rosterBox').innerHTML=[['P','p','ทีมสีชมพู'],['G','g','ทีมสีเขียว']].map(([T,c,lab])=>{let i=0;return `<div class="rcol ${c}"><h3>${lab}</h3>${['A','B'].map(r=>`<div class="tier">มือ ${r}</div><ol start="${i+1}">${ROSTER[T][r].map(n=>{i++;return `<li><span>${esc(n)}</span><span class="note">${games(T,n)}/${lim} เกม</span></li>`}).join('')}</ol>`).join('')}</div>`}).join('')}
+
+/* ---------- rules ---------- */
+function showRules(){$('rWin').value=rules.win;$('rSwap').value=rules.swap;$('rMax').value=rules.max}
+$('rSave').addEventListener('click',()=>needAdmin(()=>{const w=$('rSwap').value,nr={win:+$('rWin').value||31,swap:w===''?15:+w,max:+$('rMax').value||3};
+  if(F)F.set(F.ref(F.db,'config/rules'),nr).then(()=>toast('บันทึกกติกาแล้ว · ใช้กับทุกเครื่อง')).catch(e=>toast(denied(e)?'ต้องใช้รหัสแอดมิน':'บันทึกกติกาไม่สำเร็จ',true))}));
+
+/* ---------- boot ---------- */
+showRules();route();showAdmin();
+const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):v&&typeof v==='object'?Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]):[];
+(async()=>{
+  try{
+    const [A,D,U]=await Promise.all(['app','database','auth'].map(x=>import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${x}.js`)));
+    const app=A.initializeApp(FB_CONFIG);
+    F={db:D.getDatabase(app),ref:D.ref,set:D.set,remove:D.remove,get:D.get,serverTimestamp:D.serverTimestamp};
+    const timer=setTimeout(()=>{if(!online)setSync('bad','ยังเชื่อมต่อฐานข้อมูลไม่ได้')},10000);
+    D.onValue(D.ref(F.db,'.info/connected'),s=>{online=!!s.val();$('offBar').hidden=online;
+      if(online){clearTimeout(timer);setSync('ok','ออนไลน์ · ซิงค์สด')}else setSync('bad','ออฟไลน์')});
+    D.onValue(D.ref(F.db,'matches'),s=>{const v=s.val()||{},n={};
+      for(const [id,m] of Object.entries(v)){if(!m||typeof m!=='object')continue;
+        const sets=arr(m.sets).map(x=>({p:+(x&&x.p)||0,g:+(x&&x.g)||0}));if(!sets.length)sets.push({p:0,g:0});
+        n[id]={...m,id,sets,pink:arr(m.pink).map(String),green:arr(m.green).map(String),hist:arr(m.hist),cur:+m.cur||0,status:m.status==='done'?'done':'live'}}
+      matches=n;render()},e=>setSync('bad','อ่านข้อมูลไม่ได้: '+(e.code||e.message)));
+    D.onValue(D.ref(F.db,'config/rules'),d=>{const v=d.val();if(v){rules={win:+v.win||31,swap:v.swap==null?15:+v.swap,max:+v.max||3};showRules();render()}},()=>{});
+    const auth=U.getAuth(app);
+    U.onAuthStateChanged(auth,u=>{uid=u?u.uid:null;if(u)D.get(D.ref(F.db,'admins/'+uid)).then(s=>{isAdmin=s.exists();showAdmin()}).catch(()=>{})});
+    await U.signInAnonymously(auth);
+  }catch(e){setSync('bad','โหลดระบบไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช');console.error(e)}
+})();
+}
+</script>
+</body>
+</html>
