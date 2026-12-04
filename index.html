@@ -238,7 +238,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 @media(max-width:600px){.roster{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-roster">
-  <div class="bar"><h2>รายชื่อผู้เข้าแข่งขัน (44 คน)</h2></div>
+  <div class="bar"><h2 id="rosterTitle">รายชื่อผู้เข้าแข่งขัน</h2></div>
   <div class="roster" id="rosterBox"></div>
 </section>
 
@@ -262,8 +262,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="row2"><button type="button" class="btn alt" id="pwCancel">ยกเลิก</button><button class="btn" id="pwOk">เข้าสู่โหมดแอดมิน</button></div></form></div>
 <script>
 {
-const ROSTER={P:{A:['ปนต','อั๋น','โกโก้','ล.ง็อก','เอก','มอส','คิม','เชฟ','เรือง','ล.วิ','อวน','นัตตี้'],B:['ปอโต้','เฟิส','หอม','เขียน','นินิว','จี้','เสือ','ผอ1','ปูหิน','กระเต็น']},
-G:{A:['โก้โช','บอม','ใหญ่','เฟรม','ม.โต้','ต้นกล้า','แคมป์','พี่หนุ่ม','นุ','ป๋านพ','ก้อง','ยูง'],B:['สมาร์ท','ม.วิ','กาน','อิคคิว','อะตอม','แพรรี่','BB','ปิ๊ก','นิว','แอน']}};
+const ROSTER={P:{A:['ปนต','อั๋น','โกโก้','ล.ง็อก','เอก','มอส','คิม','เชฟ','เรือง','ล.วิ','อวน','นัตตี้'],B:['ปอโต้','แพร','หอม','เยียน','นินิว','จี้','เสือ','ผอ1','ปูหิน','กระเต็น']},
+G:{A:['โก้โช','บอม','ใหญ่','เฟรม','ม.โต้','ต้นกล้า','แคมป์','พี่หนุ่ม','นุ','ป๋านพ','ก้อง','ยูง'],B:['สมาร์ท','ม.วิ','กาน','เฟิส','อะตอม','แพรรี่','BB','ปิ๊ก','นิว','แอน']}};
 const TIER={};for(const t of 'PG')for(const r of 'AB')ROSTER[t][r].forEach(n=>TIER[t+'|'+n]=r);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -423,7 +423,7 @@ function renderSummary(){
   <div class="kpi"><div class="l">แต้มรวม</div><div class="v vs"><span class="a">${t.pp}</span>–<span class="b">${t.pg}</span></div><div class="meter"><i style="width:${(t.pp/tot*100).toFixed(1)}%"></i></div></div>
   <div class="kpi"><div class="l">แมตช์</div><div class="v">${done} <span class="note">จบ</span> · ${ms.length-done} <span class="note">กำลังแข่ง</span></div></div>`;
   const st={};for(const T of 'PG')for(const r of 'AB')ROSTER[T][r].forEach(n=>st[T+'|'+n]={n,T,r,g:0,w:0,l:0,pf:0,pa:0});
-  ms.forEach(m=>{const R=result(m);[['P',m.pink,'p'],['G',m.green,'g']].forEach(([T,arr,s])=>arr.forEach(n=>{const x=st[T+'|'+n];if(!x)return;x.g++;if(!R.done)return;
+  ms.forEach(m=>{const R=result(m);[['P',m.pink,'p'],['G',m.green,'g']].forEach(([T,arr,s])=>arr.forEach(n=>{const x=st[T+'|'+n]||(st[T+'|'+n]={n,T,r:'-',g:0,w:0,l:0,pf:0,pa:0});x.g++;if(!R.done)return;
     x.pf+=s==='p'?R.pp:R.pg;x.pa+=s==='p'?R.pg:R.pp;if(R.win===s)x.w++;else if(R.win!=='d')x.l++}))});
   let rows=Object.values(st).filter(x=>(tf==='all'||x.T===tf)&&(sf==='all'||x.r===sf));
   const key={n:x=>x.n,g:x=>x.g,w:x=>x.w*1e6+(x.pf-x.pa),pf:x=>x.pf,d:x=>x.pf-x.pa};
@@ -436,7 +436,7 @@ function renderSummary(){
 $('ptable').addEventListener('click',e=>{const h=e.target.closest('th[data-s]');if(h){psort=h.dataset.s;renderSummary()}});
 
 /* ---------- roster ---------- */
-function renderRoster(){const lim=+rules.max||3;
+function renderRoster(){const lim=+rules.max||3,cnt=T=>ROSTER[T].A.length+ROSTER[T].B.length;$('rosterTitle').textContent=`รายชื่อผู้เข้าแข่งขัน (ชมพู ${cnt('P')} · เขียว ${cnt('G')} คน)`;
   $('rosterBox').innerHTML=[['P','p','ทีมสีชมพู'],['G','g','ทีมสีเขียว']].map(([T,c,lab])=>{let i=0;return `<div class="rcol ${c}"><h3>${lab}</h3>${['A','B'].map(r=>`<div class="tier">มือ ${r}</div><ol start="${i+1}">${ROSTER[T][r].map(n=>{i++;return `<li><span>${esc(n)}</span><span class="note">${games(T,n)}/${lim} เกม</span></li>`}).join('')}</ol>`).join('')}</div>`}).join('')}
 
 /* ---------- rules ---------- */
@@ -446,6 +446,7 @@ $('rSave').addEventListener('click',()=>needAdmin(()=>{const w=$('rSwap').value,
 
 /* ---------- boot ---------- */
 showRules();route();showAdmin();
+const RENAME={'เขียน':'เยียน'},fixName=n=>RENAME[String(n)]||String(n);
 const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):v&&typeof v==='object'?Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]):[];
 (async()=>{
   try{
@@ -458,7 +459,7 @@ const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):v&&typeof v==='object'?Object
     D.onValue(D.ref(F.db,'matches'),s=>{const v=s.val()||{},n={};
       for(const [id,m] of Object.entries(v)){if(!m||typeof m!=='object')continue;
         const sets=arr(m.sets).map(x=>({p:+(x&&x.p)||0,g:+(x&&x.g)||0}));if(!sets.length)sets.push({p:0,g:0});
-        n[id]={...m,id,sets,pink:arr(m.pink).map(String),green:arr(m.green).map(String),hist:arr(m.hist),cur:+m.cur||0,status:m.status==='done'?'done':'live'}}
+        n[id]={...m,id,sets,pink:arr(m.pink).map(fixName),green:arr(m.green).map(fixName),hist:arr(m.hist),cur:+m.cur||0,status:m.status==='done'?'done':'live'}}
       matches=n;render()},e=>setSync('bad','อ่านข้อมูลไม่ได้: '+(e.code||e.message)));
     D.onValue(D.ref(F.db,'config/rules'),d=>{const v=d.val();if(v){rules={win:+v.win||31,swap:v.swap==null?15:+v.swap,max:+v.max||3};showRules();render()}},()=>{});
     const auth=U.getAuth(app);
