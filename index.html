@@ -36,17 +36,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .top p{margin:4px 0 0;color:#cfe0ec;font-size:15px}
 .shuttle{width:64px;height:64px;flex:none}
 nav{display:flex;gap:6px;position:relative;padding:0 max(4vw,14px) 0;max-width:1100px;margin:0 auto;overflow-x:auto}
-nav a{color:#d8e6f0;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-family:Kanit;font-weight:500;white-space:nowrap}
+nav a{flex:none;color:#d8e6f0;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-family:Kanit;font-weight:500;white-space:nowrap}
 nav a.on{background:var(--bg);color:var(--ink)}
 .sync{margin-left:auto;font-size:13px;color:#cfe0ec;white-space:nowrap}
 .sync b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8aa;margin-right:6px}
 .sync.ok b{background:#4ee07a}.sync.bad b{background:#ff6b6b}
 .hr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.hr .sync{margin-left:0}
-.abtn{min-height:36px;background:#ffffff1f;color:#fff;border:1px solid #ffffff55;font-size:14px;padding:0 12px}.abtn.on{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+.abtn{white-space:nowrap;min-height:36px;background:#ffffff1f;color:#fff;border:1px solid #ffffff55;font-size:14px;padding:0 12px}.abtn.on{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
 .offbar{position:sticky;top:0;z-index:20;background:#c62828;color:#fff;text-align:center;padding:10px 14px;font-weight:700}
 .offbar[hidden]{display:none}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:#10202c;color:#fff;padding:12px 18px;border-radius:12px;z-index:40;max-width:min(92vw,520px);text-align:center;transition:transform .25s;box-shadow:0 8px 24px #0004}
-.toast.show{transform:translate(-50%,0)}.toast.bad{background:#c62828}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);visibility:hidden;opacity:0;background:#10202c;color:#fff;padding:12px 18px;border-radius:12px;z-index:40;max-width:min(92vw,520px);text-align:center;transition:transform .25s;box-shadow:0 8px 24px #0004}
+.toast.show{transform:translate(-50%,0);visibility:visible;opacity:1}.toast.bad{background:#c62828}
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}.modal[hidden]{display:none}
 .modal form{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(100%,380px);display:grid;gap:12px}
 .modal h3{font-size:22px}.modal .row2{display:flex;gap:8px;justify-content:flex-end}
@@ -73,7 +73,9 @@ main{padding:22px 0 60px}
 .score-hero>div{padding:18px 20px}
 .sh-p{background:var(--pink);color:#fff}.sh-g{background:var(--green);color:#fff;text-align:right}
 .sh-mid{background:var(--court2);color:#fff;display:grid;place-items:center;font-family:Kanit;font-size:20px}
-.sh-n{font-family:Kanit;font-weight:800;font-size:clamp(40px,8vw,72px);line-height:1}
+.sh-n{font-family:Kanit;font-weight:800;font-size:clamp(64px,13vw,120px);line-height:.95}
+.sh-t{font-family:Kanit;font-weight:700;font-size:clamp(17px,2.4vw,22px);white-space:nowrap}
+.sh-pts{display:inline-block;margin-top:10px;background:#ffffff2b;border-radius:99px;padding:3px 12px;font-family:Kanit;font-size:17px;white-space:nowrap}
 .sh-l{font-size:14px;opacity:.9}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 .bar h2{font-size:24px;margin-right:auto}
@@ -84,6 +86,9 @@ main{padding:22px 0 60px}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .mc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);font-weight:400;display:block;width:100%}
 .mc:hover{border-color:var(--court)}
+.mc.wp{border:3px solid var(--pink);background:linear-gradient(180deg,var(--pinkL),var(--card) 70%)}
+.mc.wg{border:3px solid var(--green);background:linear-gradient(180deg,var(--greenL),var(--card) 70%)}
+.tag.wp{background:var(--pink);color:#fff}.tag.wg{background:var(--green);color:#fff}
 .mc .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
 .tag.live{background:#fff0c2;color:#7a5600}.tag.done{background:var(--line);color:var(--ink)}
@@ -210,7 +215,8 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
 th{font-size:13px;color:var(--mute);font-weight:700;background:var(--bg);cursor:pointer;white-space:nowrap}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 h3.sec{font-size:20px;margin:22px 0 10px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.score-hero>div{padding:14px}}
+@media(max-width:600px){.top .wrap{flex-wrap:wrap;gap:10px}.top .wrap>div:nth-child(2){flex:1}.top h1{font-size:28px}.top p{font-size:13px}.shuttle{width:44px;height:44px}.top::after{display:none}.hr{width:100%;flex-direction:row;justify-content:space-between;align-items:center}nav a{padding:10px 12px;font-size:15px}.sh-mid{font-size:15px;padding:0 8px!important}.sh-n{font-size:64px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.score-hero>div{padding:14px}}
 </style>
 <section class="view" id="v-summary">
   <div class="bar"><h2 id="sumTitle">สรุปผลการแข่งขัน</h2><div class="seg" id="sfilter"><button data-f="all" class="on">ทุกมือ</button><button data-f="A">มือ A</button><button data-f="B">มือ B</button></div></div>
@@ -315,7 +321,7 @@ document.body.addEventListener('click',e=>{const g=e.target.closest('[data-go]')
 function teamTotals(list){let t={gp:0,gg:0,sp:0,sg:0,pp:0,pg:0,d:0};list.forEach(m=>{const r=result(m);if(!r.done)return;t.sp+=r.sp;t.sg+=r.sg;t.pp+=r.pp;t.pg+=r.pg;if(r.win==='p')t.gp++;else if(r.win==='g')t.gg++;else t.d++});return t}
 function render(){
   const ms=all(),t=teamTotals(ms);
-  $('hero').innerHTML=`<div class="sh-p"><div class="sh-l">ทีมสีชมพู · ชนะ ${t.gp} เกม</div><div class="sh-n">${t.pp}</div><div class="sh-l">แต้มรวม</div></div><div class="sh-mid">VS</div><div class="sh-g"><div class="sh-l">ทีมสีเขียว · ชนะ ${t.gg} เกม</div><div class="sh-n">${t.pg}</div><div class="sh-l">แต้มรวม</div></div>`;
+  $('hero').innerHTML=`<div class="sh-p"><div class="sh-t">ทีมสีชมพู</div><div class="sh-n">${t.gp}</div><div class="sh-l">เกมที่ชนะ</div><div class="sh-pts">แต้มรวม ${t.pp}</div></div><div class="sh-mid">VS</div><div class="sh-g"><div class="sh-t">ทีมสีเขียว</div><div class="sh-n">${t.gg}</div><div class="sh-l">เกมที่ชนะ</div><div class="sh-pts">แต้มรวม ${t.pg}</div></div>`;
   const fl=ms.filter(m=>mf==='all'||(mf==='done')===(m.status==='done'));
   $('mlist').innerHTML=fl.length?fl.map(card).join(''):`<div class="empty">${ms.length?'ไม่มีแมตช์ในตัวกรองนี้':'ยังไม่มีแมตช์ — กด “+ สร้างแมตช์ใหม่” เพื่อเริ่ม'}</div>`;
   if(editing&&prefilled!==editing&&$('v-new').classList.contains('on'))setupForm();
@@ -323,7 +329,8 @@ function render(){
 }
 function card(m){const r=result(m),live=m.status!=='done';
   const sc=side=>`${side==='p'?r.pp:r.pg}`;
-  return `<button class="mc" data-open="${esc(m.id)}"><div class="hd"><span>#${esc(m.no)} · สนาม ${esc(m.court)} · ${m.tier==='X'?'คละมือ':'มือ '+esc(m.tier)}</span><span class="tag ${live?'live':'done'}">${live?'กำลังแข่ง':'จบแล้ว'}</span></div>
+  const wc=r.win==='p'?'wp':r.win==='g'?'wg':'';
+  return `<button class="mc ${wc}" data-open="${esc(m.id)}"><div class="hd"><span>#${esc(m.no)} · สนาม ${esc(m.court)} · ${m.tier==='X'?'คละมือ':'มือ '+esc(m.tier)}</span><span class="tag ${live?'live':wc||'done'}">${live?'กำลังแข่ง':r.win==='p'?'ชมพูชนะ':r.win==='g'?'เขียวชนะ':'จบแล้ว'}</span></div>
   <div class="row"><span class="nm"><span class="dot dp"></span>${esc(m.pink.join(' / '))} ${r.win==='p'?'<span class="win">★</span>':''}</span><span class="pts">${sc('p')}</span></div>
   <div class="row"><span class="nm"><span class="dot dg"></span>${esc(m.green.join(' / '))} ${r.win==='g'?'<span class="win">★</span>':''}</span><span class="pts">${sc('g')}</span></div></button>`}
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)go('m-'+b.dataset.open)});
